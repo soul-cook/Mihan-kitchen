@@ -6,22 +6,26 @@ window.CHARS = {
   gojo: {
     name: 'Сатору Годжо', series: 'Магическая битва',
     accent: '#2D6BFF', glow: '#BFD8FF', ink: '#FFFFFF',
-    accentDk: '#7CC4FF', glowDk: '#17306B', inkDk: '#06122B'
+    accentDk: '#7CC4FF', glowDk: '#17306B', inkDk: '#06122B',
+    bg: '#E6EEFF', bgDk: '#080C26', b: ['#9DB8FF', '#C9B8FF', '#8FD8FF'], bDk: ['#1F3FD0', '#5A2AB0', '#0F6A9A'], tint: ['#E3ECFF', '#EDE6FF'], tintDk: ['#101A4A', '#1A1450']
   },
   rimuru: {
     name: 'Римуру Темпест', series: 'Перерождение в слизь',
     accent: '#0A7FA8', glow: '#BDEBFA', ink: '#FFFFFF',
-    accentDk: '#6FD8F5', glowDk: '#0E3A4A', inkDk: '#06222B'
+    accentDk: '#6FD8F5', glowDk: '#0E3A4A', inkDk: '#06222B',
+    bg: '#E2F6FC', bgDk: '#06202B', b: ['#8FE3F5', '#BDEFFF', '#B9F0D8'], bDk: ['#0F7FA0', '#1A9CC8', '#0F8A6A'], tint: ['#DFF4FB', '#E6FAF3'], tintDk: ['#0C2E3C', '#0C3A34']
   },
   naruto: {
     name: 'Наруто Удзумаки', series: 'Наруто',
     accent: '#C94F00', glow: '#FFC999', ink: '#FFFFFF',
-    accentDk: '#FF9A4D', glowDk: '#4A2308', inkDk: '#2A1300'
+    accentDk: '#FF9A4D', glowDk: '#4A2308', inkDk: '#2A1300',
+    bg: '#FFF0DC', bgDk: '#1F1006', b: ['#FFC48A', '#FFE08A', '#FFB59A'], bDk: ['#A5470A', '#B8860B', '#8A2A0A'], tint: ['#FFE9CC', '#FFF3DA'], tintDk: ['#35200C', '#2E2610']
   },
   hunter: {
     name: 'Охотник', series: 'Monster Hunter',
-    accent: '#8A4B12', glow: '#F1DDB9', ink: '#FFFFFF',
-    accentDk: '#E8A458', glowDk: '#3B2810', inkDk: '#2A1606'
+    accent: '#4F7A2B', glow: '#DDE9BF', ink: '#FFFFFF',
+    accentDk: '#9CC66A', glowDk: '#26361A', inkDk: '#102006',
+    bg: '#EEF2DE', bgDk: '#0E1A0A', b: ['#C8DDA0', '#E8D8A8', '#A8C890'], bDk: ['#3A5A22', '#6A4A18', '#2A4A1E'], tint: ['#E8EFD0', '#F3EBD0'], tintDk: ['#1C2C12', '#2A2410']
   }
 };
 
@@ -35,10 +39,12 @@ window.THEMES = [
 ];
 window.FRAMES = [
   { id: 'none', name: 'Простая', cost: 0 },
-  { id: 'gold', name: 'Золотая', cost: 20 },
-  { id: 'gojo', name: 'Шесть глаз', cost: 40 },
-  { id: 'rimuru', name: 'Слизь', cost: 70 },
-  { id: 'naruto', name: 'Вихрь', cost: 100 }
+  { id: 'tea', name: 'Чайная церемония', desc: 'Кружатся листья, из чашки идёт пар.', cost: 10 },
+  { id: 'gold', name: 'Золотая', desc: 'Толстый золотой обод с блеском.', cost: 20 },
+  { id: 'gojo', name: 'Бесконечность', desc: 'Синее свечение и два светящихся шара.', cost: 40 },
+  { id: 'rimuru', name: 'Слизь', desc: 'Желейная рамка с пузырями.', cost: 70 },
+  { id: 'naruto', name: 'Вихрь', desc: 'Неоновая спираль и сюрикены.', cost: 100 },
+  { id: 'hunter', name: 'Кости охотника', desc: 'Клыки, костяной обод и кости крест-накрест.', cost: 110 }
 ];
 
 /* Подарки теперь это оформления и рамки (см. THEMES и FRAMES выше). */
