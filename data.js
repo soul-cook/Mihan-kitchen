@@ -25,7 +25,7 @@ window.CHARS = {
     name: 'Охотник', series: 'Monster Hunter',
     accent: '#4F7A2B', glow: '#DDE9BF', ink: '#FFFFFF',
     accentDk: '#9CC66A', glowDk: '#26361A', inkDk: '#102006',
-    bg: '#EEF2DE', bgDk: '#0E1A0A', b: ['#C8DDA0', '#E8D8A8', '#A8C890'], bDk: ['#3A5A22', '#6A4A18', '#2A4A1E'], tint: ['#E8EFD0', '#F3EBD0'], tintDk: ['#1C2C12', '#2A2410']
+    bg: '#F3FAE2', bgDk: '#0E1A0A', b: ['#B5E56E', '#FFE27A', '#8FE0B8'], bDk: ['#3A5A22', '#6A4A18', '#2A4A1E'], tint: ['#E9F7C8', '#FFF1C8'], tintDk: ['#1C2C12', '#2A2410']
   }
 };
 
@@ -39,12 +39,12 @@ window.THEMES = [
 ];
 window.FRAMES = [
   { id: 'none', name: 'Простая', cost: 0 },
-  { id: 'tea', hole: 0.53, name: 'Чайная церемония', desc: 'Кружатся листья, из чашки идёт пар.', cost: 10 },
-  { id: 'gold', hole: 0.478, name: 'Золотая', desc: 'Толстый золотой обод с блеском.', cost: 20 },
-  { id: 'gojo', hole: 0.508, name: 'Бесконечность', desc: 'Синее свечение и два светящихся шара.', cost: 40 },
-  { id: 'rimuru', hole: 0.544, name: 'Слизь', desc: 'Желейная рамка с пузырями.', cost: 70 },
-  { id: 'naruto', hole: 0.468, name: 'Вихрь', desc: 'Неоновая спираль и сюрикены.', cost: 100 },
-  { id: 'hunter', hole: 0.471, name: 'Кости охотника', desc: 'Клыки, костяной обод и кости крест-накрест.', cost: 110 }
+  { id: 'tea', hole: 0.657, name: 'Чайная церемония', desc: 'Кружатся листья, из чашки идёт пар.', cost: 10 },
+  { id: 'gold', hole: 0.646, name: 'Золотая', desc: 'Толстый золотой обод с блеском.', cost: 20 },
+  { id: 'gojo', hole: 0.611, name: 'Бесконечность', desc: 'Синее свечение и два светящихся шара.', cost: 40 },
+  { id: 'rimuru', hole: 0.619, name: 'Слизь', desc: 'Желейная рамка с пузырями.', cost: 70 },
+  { id: 'naruto', hole: 0.597, name: 'Вихрь', desc: 'Неоновая спираль и сюрикены.', cost: 100 },
+  { id: 'hunter', hole: 0.58, name: 'Кости охотника', desc: 'Клыки, костяной обод и кости крест-накрест.', cost: 110 }
 ];
 
 /* Подарки теперь это оформления и рамки (см. THEMES и FRAMES выше). */
