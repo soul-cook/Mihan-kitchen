@@ -428,6 +428,21 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
 .iam { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
 .inote { font-size: 11px; line-height: 1.25; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* большие карточки блюд на главной */
+.rcard.big { position: relative; display: block; padding: 0; overflow: hidden; border: 3px solid var(--accent); border-radius: 22px; background: var(--surface); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 45%, transparent), 0 14px 26px -14px rgba(0,0,0,.35); }
+.group .rcard.big { border-left: 3px solid var(--accent); }
+.rcard.big .rban { display: block; height: 150px; background: radial-gradient(circle at 70% 30%, var(--cg), transparent 60%), linear-gradient(135deg, var(--ca), color-mix(in srgb, var(--ca) 40%, #fff)); background-size: cover; background-position: center 35%; position: relative; }
+.rcard.big .rban.has::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 -40px 40px -30px rgba(0,0,0,.35); }
+.rcard.big .rinit { position: absolute; right: 16px; bottom: -22px; font-family: var(--font-display); font-weight: 800; font-size: 120px; line-height: 1; color: rgba(255,255,255,.35); }
+.rcard.big .rban.has .rinit, .rcard.big .rban.por .rinit { display: none; }
+.rcard.big .rban.por { background-size: cover; background-position: center 22%; }
+.rcard.big .rbadge { position: absolute; top: 10px; right: 10px; padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 13px; background: linear-gradient(#FFD36B, #F2A32E); color: #4A2A00; box-shadow: 0 2px 0 #B8741A; }
+.rcard.big .rfav { position: absolute; top: 10px; left: 10px; width: 26px; height: 26px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.rcard.big .rbody { flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px 14px; margin-top: -2px; }
+.rcard.big .rbody .cav { margin-top: -34px; border: 3px solid var(--surface); box-shadow: 0 3px 8px rgba(0,0,0,.25); flex: none; }
+.rcard.big .rtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rcard.big .t { font-size: 19px; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -1029,11 +1044,19 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
           var cnt = cookedCount(r.id);
           var meta = [r.time, '+' + (r.pts || 0) + ' ' + plural(r.pts || 0, PTS)];
           if (cnt) meta.push('готовили: ' + cnt);
-          var el = h('a', { class: 'rcard', href: '#r-' + r.id }, charAv(ck, 'md'),
+          var dk = document.documentElement.dataset.mode === 'dark', acc = (dk && ch.accentDk) || ch.accent || 'var(--accent)', gl = (dk && ch.glowDk) || ch.glow || 'var(--glow)';
+          var ban = h('span', { class: 'rban', style: '--ca:' + acc + ';--cg:' + gl }, h('span', { class: 'rinit' }, (ch.name || ck).charAt(0)));
+          withImage('char-' + ck, function (src) { if (!ban.classList.contains('has')) { ban.classList.add('por'); ban.style.backgroundImage = 'linear-gradient(135deg,color-mix(in srgb,' + acc + ' 55%,transparent),transparent 70%),url(' + src + ')'; } });
+          withImage('hero-' + r.id, function (src) { ban.classList.remove('por'); ban.classList.add('has'); ban.style.backgroundImage = 'url(' + src + ')'; });
+          var el = h('a', { class: 'rcard big', href: '#r-' + r.id },
+            ban, h('span', { class: 'rbadge' }, '+' + (r.pts || 0) + ' ' + plural(r.pts || 0, PTS)),
+            S.fav[r.id] ? svg(HEART.replace('<svg', '<svg class="heart rfav"')) : null,
             h('span', { class: 'rbody' },
-              single || chars.length === 1 ? h('span', { class: 'who2' }, single ? key + ' · ' + ch.name : ch.name) : null,
-              h('span', { class: 'top' }, h('span', { class: 't' }, r.title), S.fav[r.id] ? svg(HEART.replace('<svg', '<svg class="heart"')) : null),
-              h('span', { class: 'm' }, meta.join(' · '))));
+              charAv(ck, 'md'),
+              h('span', { class: 'rtx' },
+                h('span', { class: 'who2' }, single ? key + ' · ' + ch.name : ch.name),
+                h('span', { class: 't' }, r.title),
+                h('span', { class: 'm' }, r.time + (cnt ? ' · готовили: ' + cnt : '')))));
           cards.push({ el: el, text: (r.title + ' ' + ch.name + ' ' + key).toLowerCase() });
           items.push(el);
         });
