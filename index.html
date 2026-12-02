@@ -452,6 +452,18 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
 .cook img, .cook .photo { border: 3px solid var(--accent); border-radius: 20px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); }
 .tiles3 img { border: 0; box-shadow: none; border-radius: 12px; }
 .tiles3 > * { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, #fff), #fff); border: 2px solid color-mix(in srgb, var(--accent) 35%, #fff); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* шаги на странице рецепта: ярче */
+.step { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, #fff), #fff 55%); border: 3px solid var(--accent); border-radius: 22px; box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+.step .n { width: 40px; height: 40px; font-size: 18px; font-weight: 800; background: linear-gradient(#FFD36B, #F2A32E); color: #4A2A00; box-shadow: 0 3px 0 #B8741A; }
+.step .txt { font-size: 17px; font-weight: 500; line-height: 1.45; }
+.step img, .step .photo { border: 3px solid var(--accent); border-radius: 16px; }
+.step .btn, .step .timer { border-width: 2px; font-weight: 700; }
+#toTop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+  background: linear-gradient(#FFD36B, #F2A32E); color: #4A2A00; font-size: 26px; font-weight: 800; line-height: 1; box-shadow: 0 5px 0 #B8741A, 0 10px 20px rgba(0,0,0,.3); opacity: 0; transform: translateY(20px) scale(.8); pointer-events: none; transition: opacity .25s, transform .25s; }
+#toTop.on { opacity: 1; transform: none; pointer-events: auto; }
+#toTop:active { transform: translateY(3px); box-shadow: 0 2px 0 #B8741A; }
+body.cooking #toTop { display: none; }
 </style>
 </head>
 <body>
@@ -478,6 +490,7 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
     <button type="button" class="btn small" id="tbtn">Стоп</button>
   </div>
 </div>
+<button id="toTop" type="button" aria-label="Наверх, к кнопке назад">↑</button>
 <div id="pv" hidden></div>
 <div id="lb" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -1236,6 +1249,15 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
+
+  (function () {
+    var b = document.getElementById('toTop'); if (!b) return;
+    function upd() { b.classList.toggle('on', window.scrollY > 350); }
+    window.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('hashchange', function () { setTimeout(upd, 50); });
+    b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    upd();
+  })();
 })();
 </script>
 </body>
