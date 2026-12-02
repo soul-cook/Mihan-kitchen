@@ -113,6 +113,10 @@ img { max-width: 100%; }
 .avatar .in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--glow); color: var(--accent); display: grid; place-items: center; z-index: 2;
   font-family: var(--font-display); font-weight: 700; font-size: .38em; }
 .avatar .in img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.img { margin: calc(.5em * (1 / var(--hole) - 1)); }
+.avatar.img.sm { --s: 34px; }
+.avatar.img .in { inset: -.035em; z-index: 1; }
+.avatar.img .frimg { position: absolute; left: 50%; top: 50%; width: calc(1em / var(--hole)); max-width: none; height: auto; transform: translate(-50%,-50%); z-index: 3; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
 .avatar .ring { position: absolute; inset: -.05em; border-radius: 50%; z-index: 1; background: var(--line); }
 .avatar .orbit { position: absolute; inset: -.21em; z-index: 3; animation: spin 16s linear infinite; pointer-events: none; }
 .avatar .orbit.rev { animation-direction: reverse; animation-duration: 22s; }
@@ -751,6 +755,12 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
     }));
   }
   function frameAv(frId, size, inner) {
+    var fd = frameById(frId);
+    if (fd && fd.hole) {
+      var hole = fd.hole, wrap = h('span', { class: 'avatar img ' + (size || '') + ' fr-' + frId, style: '--hole:' + hole },
+        [h('span', { class: 'in' }, inner), h('img', { class: 'frimg', src: 'img/frame-' + frId + '.png', alt: '', draggable: 'false' })]);
+      return wrap;
+    }
     var kids = [];
     if (frId === 'hunter') kids.push(h('span', { class: 'teeth' }));
     kids.push(h('span', { class: 'ring' }));
@@ -816,7 +826,7 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
     var has = owned(kind, item);
     var pic = kind === 'theme'
       ? h('span', { class: 'sw3', 'aria-hidden': 'true' }, (item.swatch || []).map(function (c) { return h('i', { style: 'background:' + c }); }))
-      : h('span', { class: 'avatar sm' + (item.id !== 'none' ? ' fr-' + item.id : '') }, h('span', { class: 'in' }, '☺'));
+      : frameAv(item.id, 'sm', '☺');
     return h('button', { type: 'button', class: 'tile', onclick: function () { startPreview(kind, item); }, 'aria-label': 'Примерить: ' + item.name },
       pic, h('span', { class: 'tn' }, item.name), h('span', { class: 'tc' }, has ? 'Твоё' : item.cost + ' ' + plural(item.cost, PTS)));
   }
