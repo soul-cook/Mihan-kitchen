@@ -432,7 +432,7 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
 /* большие карточки блюд на главной */
 .rcard.big { position: relative; display: block; padding: 0; overflow: hidden; border: 3px solid var(--accent); border-radius: 22px; background: var(--surface); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 45%, transparent), 0 14px 26px -14px rgba(0,0,0,.35); }
 .group .rcard.big { border-left: 3px solid var(--accent); }
-.rcard.big .rban { display: block; height: 150px; background: radial-gradient(circle at 70% 30%, var(--cg), transparent 60%), linear-gradient(135deg, var(--ca), color-mix(in srgb, var(--ca) 40%, #fff)); background-size: cover; background-position: center 35%; position: relative; }
+.rcard.big .rban { display: block; height: 150px; background: radial-gradient(circle at 70% 30%, var(--cg), transparent 60%), linear-gradient(135deg, var(--ca), color-mix(in srgb, var(--ca) 40%, var(--surface))); background-size: cover; background-position: center 35%; position: relative; }
 .rcard.big .rban.has::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 -40px 40px -30px rgba(0,0,0,.35); }
 .rcard.big .rinit { position: absolute; right: 16px; bottom: -22px; font-family: var(--font-display); font-weight: 800; font-size: 120px; line-height: 1; color: rgba(255,255,255,.35); }
 .rcard.big .rban.has .rinit, .rcard.big .rban.por .rinit { display: none; }
@@ -445,16 +445,16 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
 .rcard.big .t { font-size: 19px; font-weight: 700; }
 
 /* приготовление: ярче */
-.cook .progress { height: 14px; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, #fff); border-radius: 99px; }
+.cook .progress { height: 14px; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-radius: 99px; }
 .cook .progress i { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #FFD36B)); border-radius: 99px; box-shadow: 0 0 10px var(--glow); }
 .cook .stepText, .cook h2 { border: 3px solid var(--accent); border-radius: 20px; box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
 .cook .count { background: linear-gradient(#FFD36B, #F2A32E); color: #4A2A00; border: 0; box-shadow: 0 2px 0 #B8741A; font-weight: 700; }
 .cook img, .cook .photo { border: 3px solid var(--accent); border-radius: 20px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); }
 .tiles3 img { border: 0; box-shadow: none; border-radius: 12px; }
-.tiles3 > * { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, #fff), #fff); border: 2px solid color-mix(in srgb, var(--accent) 35%, #fff); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 25%, transparent); }
+.tiles3 > * { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface)); border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--surface)); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 25%, transparent); }
 
 /* шаги на странице рецепта: ярче */
-.step { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, #fff), #fff 55%); border: 3px solid var(--accent); border-radius: 22px; box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+.step { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface) 55%); border: 3px solid var(--accent); border-radius: 22px; box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
 .step .n { width: 40px; height: 40px; font-size: 18px; font-weight: 800; background: linear-gradient(#FFD36B, #F2A32E); color: #4A2A00; box-shadow: 0 3px 0 #B8741A; }
 .step .txt { font-size: 17px; font-weight: 500; line-height: 1.45; }
 .step img, .step .photo { border: 3px solid var(--accent); border-radius: 16px; }
