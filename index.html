@@ -464,6 +464,19 @@ body.previewing { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px))
 #toTop.on { opacity: 1; transform: none; pointer-events: auto; }
 #toTop:active { transform: translateY(3px); box-shadow: 0 2px 0 #B8741A; }
 body.cooking #toTop { display: none; }
+
+/* стартовая страница */
+body.splash { overflow: hidden; background: #0a0304; }
+body.splash #bg, body.splash #fx, body.splash #toTop, body.splash #pv { display: none !important; }
+body.splash #app { padding: 0; max-width: none; }
+.splash { position: fixed; inset: 0; z-index: 30; background: #0a0304; display: flex; align-items: center; justify-content: center; }
+.sp-box { position: relative; height: min(100dvh, 100vw * 1774 / 852); aspect-ratio: 852 / 1774; }
+.sp-img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; animation: spIn .8s ease both; }
+@keyframes spIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+.sp-hit { position: absolute; border-radius: 28px; -webkit-tap-highlight-color: transparent; transition: background .15s, box-shadow .15s; }
+.sp-hit.round { border-radius: 50%; }
+.sp-hit:active, .sp-hit:focus-visible { background: rgba(255,90,70,.18); box-shadow: 0 0 22px 4px rgba(255,80,60,.55); outline: none; }
+@media (prefers-reduced-motion: reduce) { .sp-img { animation: none; } }
 </style>
 </head>
 <body>
@@ -734,7 +747,8 @@ body.cooking #toTop { display: none; }
     if (hash.indexOf('cook-') === 0) return { id: hash.slice(5), cook: true };
     if (hash === 'gifts') return { id: null, gifts: true };
     if (hash === 'profile') return { id: null, profile: true };
-    return { id: null };
+    if (hash === 'recipes' || hash === 'recipes-search') return { id: null, recipes: true, focus: hash === 'recipes-search' };
+    return { id: null, splash: true };
   }
 
   /* Эффекты героя на фоне страницы рецепта и вспышки */
@@ -899,7 +913,7 @@ body.cooking #toTop { display: none; }
     nameIn.addEventListener('change', function () { S.name = nameIn.value.trim(); save(); render(); });
     var bal = balance();
     return [
-      h('a', { class: 'back', href: '#' }, '← К книге'),
+      h('a', { class: 'back', href: '#' }, '← На главную'),
       h('section', { class: 'panel prof t2' }, avatarEl('lg'), nameIn,
         h('div', { class: 'acts' },
           h('button', { type: 'button', class: 'btn small', onclick: function () { file.click(); } }, S.avatar ? 'Другое фото' : 'Добавить фото'),
@@ -999,7 +1013,7 @@ body.cooking #toTop { display: none; }
       else { var n = track.querySelector('[data-sel="1"]'); if (n) track.scrollLeft = n.offsetLeft - track.clientWidth / 2 + n.offsetWidth / 2; }
     }, 0);
     return [
-      h('a', { class: 'back', href: '#' }, '← К книге'),
+      h('a', { class: 'back', href: '#' }, '← На главную'),
       h('section', { class: 'panel pass t2', id: 'gifts' }, h('h2', null, 'Подарки'),
         h('p', { class: 'small muted' }, 'Готовь, копи баллы, и по дороге открываются новые оформления и рамки. Нажми на любой подарок, чтобы посмотреть.'),
         head, track, detail),
@@ -1030,6 +1044,21 @@ body.cooking #toTop { display: none; }
         } }, { text: 'Отмена', ghost: true }]);
   }
 
+  /* Стартовая страница */
+  function viewSplash() {
+    var R = 1774, W = 852;
+    function spot(href, label, x0, y0, x1, y1, cls) {
+      return h('a', { class: 'sp-hit ' + (cls || ''), href: href, 'aria-label': label,
+        style: 'left:' + (x0 / W * 100) + '%;top:' + (y0 / R * 100) + '%;width:' + ((x1 - x0) / W * 100) + '%;height:' + ((y1 - y0) / R * 100) + '%' });
+    }
+    return [h('div', { class: 'splash' }, h('div', { class: 'sp-box' },
+      h('img', { class: 'sp-img', src: 'img/splash.jpg', alt: 'Аниме-кухня', draggable: 'false' }),
+      spot('#profile', 'Мой профиль', 690, 33, 835, 143, 'round'),
+      spot('#recipes-search', 'Найти рецепт', 40, 913, 815, 1018),
+      spot('#gifts', 'Прогресс', 120, 1103, 750, 1213),
+      spot('#recipes', 'Рецепты', 120, 1233, 750, 1343)))];
+  }
+
   function viewHome(rt) {
     var groups = {}, order = [];
     BOOK.forEach(function (r) {
@@ -1044,6 +1073,7 @@ body.cooking #toTop { display: none; }
         h('p', { class: 'sub' }, S.name ? 'Привет, ' + S.name + '! Что приготовим сегодня?' : 'Любимые блюда любимых персонажей. Готовим вместе.')),
       h('a', { class: 'avatar-link', href: '#profile', 'aria-label': 'Мой профиль' }, avatarEl())),
       pointsPanel()];
+    out.unshift(h('a', { class: 'back', href: '#' }, '← На главную'));
     var cards = [];
     if (BOOK.length >= 5) {
       var q = h('input', { type: 'search', class: 'search', placeholder: 'Найти блюдо или героя', 'aria-label': 'Поиск' });
@@ -1146,7 +1176,7 @@ body.cooking #toTop { display: none; }
     favBtn.innerHTML = HEART;
     var cta = h('a', { class: 'btn big cta', href: '#cook-' + r.id }); cta.innerHTML = IC.hat; cta.append(document.createTextNode('Готовим по шагам'));
     return [
-      h('a', { class: 'back', href: '#' }, '← К книге'),
+      h('a', { class: 'back', href: '#recipes' }, '← К книге'),
       heroEl(r),
       h('div', { class: 'ribbon' }, h('span', { class: 'rwho' }, ch.name), h('h1', null, r.title), favBtn),
       metricsEl(r),
@@ -1199,7 +1229,7 @@ body.cooking #toTop { display: none; }
       else if (res.dup) body.push(h('p', { class: 'notice' }, 'Это блюдо уже засчитано сегодня. Баллы за него будут снова доступны через 12 часов.'));
       else body.push(h('section', { class: 'panel' }, h('h2', null, '+' + res.pts + ' ' + plural(res.pts, PTS)),
         h('p', null, 'Всего у тебя ' + balance() + ' ' + plural(balance(), PTS) + '.')));
-      bar = [back, h('a', { class: 'btn', href: '#' }, 'К книге')];
+      bar = [back, h('a', { class: 'btn', href: '#recipes' }, 'К книге')];
     }
     appEl.dataset.cookBar = '1';
     var barEl = h('div', { class: 'cookbar', id: 'cookbar' }, h('div', { class: 'in' }, bar));
@@ -1227,17 +1257,20 @@ body.cooking #toTop { display: none; }
     var r = rt.id ? find(rt.id) : null;
     var old = document.getElementById('cookbar-slot'); if (old) old.remove();
     document.body.classList.toggle('cooking', !!(rt.cook && r));
+    document.body.classList.toggle('splash', !!rt.splash);
     if (r) document.documentElement.setAttribute('data-char', r.char); else document.documentElement.removeAttribute('data-char');
     var nodes;
-    if (rt.id && !r) nodes = [h('a', { class: 'back', href: '#' }, '← К книге'), h('p', { class: 'notice' }, 'Такого рецепта нет.')];
+    if (rt.id && !r) nodes = [h('a', { class: 'back', href: '#recipes' }, '← К книге'), h('p', { class: 'notice' }, 'Такого рецепта нет.')];
     else if (rt.gifts) nodes = viewGifts();
     else if (rt.profile) nodes = viewProfile();
     else if (rt.cook) nodes = viewCook(r);
     else if (rt.id) nodes = viewRecipe(r);
+    else if (rt.splash) nodes = viewSplash();
     else nodes = viewHome(rt);
     appEl.replaceChildren.apply(appEl, nodes);
     if (rt.cook && r) wakeOn(); else wakeOff();
     window.scrollTo(0, y);
+    if (rt.focus) { var si = document.querySelector('.search'); if (si) setTimeout(function () { si.focus(); }, 60); }
   }
   window.addEventListener('hashchange', function () {
     closeLb(); render();
