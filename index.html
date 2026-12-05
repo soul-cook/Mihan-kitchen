@@ -277,8 +277,8 @@ body.cooking #timer { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .rew .btn { flex: none; }
 /* Живой фон: медленные цветные пятна и редкие листья. Всё это только за карточками */
 #bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-#bg { background: #1B0A0F; }
-#bg::before { content: ""; position: absolute; inset: -12px; background: linear-gradient(rgba(14,4,7,.55), rgba(14,4,7,.80)), url(img/splash.jpg) center top / cover no-repeat; filter: blur(3px); }
+#bg { background: rgb(var(--veil, 14,4,7)); }
+#bg::before { content: ""; position: absolute; inset: -12px; background: linear-gradient(rgba(var(--veil, 14,4,7), .55), rgba(var(--veil, 14,4,7), .80)), var(--cover, url(img/cover-moon.jpg)) center top / cover no-repeat; filter: blur(3px); }
 #bg .blob { position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; will-change: transform; opacity: 1; filter: blur(18px);
   background: radial-gradient(closest-side, var(--c), transparent); }
 #bg .a { --c: var(--b1); left: -30vmax; top: -25vmax; animation: driftA 48s ease-in-out infinite alternate; }
@@ -471,13 +471,15 @@ body.cooking #toTop { display: none; }
 body.splash { overflow: hidden; background: #0a0304; }
 body.splash #bg, body.splash #fx, body.splash #toTop, body.splash #pv { display: none !important; }
 body.splash #app { padding: 0; max-width: none; }
-.splash { position: fixed; inset: 0; z-index: 30; background: #0a0304; display: flex; align-items: center; justify-content: center; }
-.sp-box { position: relative; height: min(100dvh, 100vw * 1774 / 852); aspect-ratio: 852 / 1774; }
-.sp-img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; animation: spIn .8s ease both; }
-@keyframes spIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+.splash { position: fixed; inset: 0; z-index: 30; overflow: hidden; }
+.sp-img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; animation: spIn .8s ease both; }
+@keyframes spIn { from { opacity: 0; } to { opacity: 1; } }
+.cvt { display: block; width: 44px; height: 78px; flex: none; border-radius: 10px; background-size: cover; background-position: center 30%; box-shadow: 0 2px 6px rgba(0,0,0,.35); margin: 2px auto 6px; }
+.cvt.big { width: 54px; height: 96px; margin: 0; } .cvt.huge { width: 90px; height: 160px; margin: 0; }
 .sp-hit { position: absolute; border-radius: 28px; -webkit-tap-highlight-color: transparent; transition: background .15s, box-shadow .15s; }
-.sp-hit.round { border-radius: 50%; }
-.sp-hit:active, .sp-hit:focus-visible { background: rgba(255,90,70,.18); box-shadow: 0 0 22px 4px rgba(255,80,60,.55); outline: none; }
+.sp-hit.round { border-radius: 50%; background: rgba(14,6,10,.88); color: #f3e9ea; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.35); box-shadow: 0 0 0 3px rgba(0,0,0,.25); }
+.sp-hit.round svg { width: 56%; height: 56%; }
+.sp-hit:active, .sp-hit:focus-visible { background: color-mix(in srgb, var(--accent) 25%, transparent); box-shadow: 0 0 22px 4px color-mix(in srgb, var(--accent) 70%, #fff 0%); outline: none; }
 @media (prefers-reduced-motion: reduce) { .sp-img { animation: none; } }
 
 /* тёмная тема страниц: всё, что лежит на фоне, - на плашках */
@@ -487,6 +489,11 @@ body.splash #app { padding: 0; max-width: none; }
 .nameIn { background: var(--surface); }
 .btn.ghost { background: var(--surface); }
 .panel, .rcard.big, .step { box-shadow: 0 6px 18px -8px rgba(0,0,0,.6); }
+.tile.pick.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.sub2 { margin-top: 14px; font-size: 16px; }
+.tile .cvt { width: 34px; height: 60px; margin: 0 auto 4px; }
+.tile.pick .cvt { width: 40px; height: 70px; }
+.cvt.big { width: 32px; height: 52px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -787,6 +794,20 @@ body.splash #app { padding: 0; max-width: none; }
   function themeById(id) { return THEMES.filter(function (t) { return t.id === id; })[0]; }
   function frameById(id) { return FRAMES.filter(function (f) { return f.id === id; })[0]; }
   function owned(kind, item) { return !item.cost || S.earned >= item.cost; }   /* открывается само, когда набрано нужное число баллов */
+  (function () {
+    var c = '';
+    THEMES.forEach(function (t) {
+      if (!t.accent) return;
+      var sm = t.smoke || [];
+      c += ':root[data-theme="' + t.id + '"]{--accent:' + t.accent + ';--accent-ink:#fff;--btn:' + t.accent + ';--btn-ink:#fff;--glow:' + t.glow + ';--tint2:' + t.glow + ';--veil:' + t.veil +
+        ';--b1:' + sm[0] + ';--b2:' + sm[1] + ';--b3:' + sm[2] + ';--cover:url(' + t.cover + ')}';
+    });
+    var st = document.createElement('style'); st.textContent = c; document.head.appendChild(st);
+  })();
+  function swatchEl(item, cls) {
+    if (item.cover) return h('span', { class: 'cvt ' + (cls || ''), 'aria-hidden': 'true', style: 'background-image:url(' + item.cover + ')' });
+    return h('span', { class: 'sw3 ' + (cls || ''), 'aria-hidden': 'true' }, (item.swatch || []).map(function (c) { return h('i', { style: 'background:' + c }); }));
+  }
   var PV = null;   /* примерка: { kind: 'theme' | 'frame', id } */
   function applyTheme() {
     var t = themeById(S.theme);
@@ -794,7 +815,7 @@ body.splash #app { padding: 0; max-width: none; }
     if (PV && PV.kind === 'theme' && themeById(PV.id)) t = themeById(PV.id);
     var d = document.documentElement;
     d.dataset.theme = t.id;
-    d.dataset.mode = t && t.mode ? t.mode : 'light';
+    d.dataset.mode = 'light';
     var bg = getComputedStyle(d).getPropertyValue('--bg').trim();
     var m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
   }
@@ -886,7 +907,7 @@ body.splash #app { padding: 0; max-width: none; }
   function tileFor(kind, item) {
     var has = owned(kind, item);
     var pic = kind === 'theme'
-      ? h('span', { class: 'sw3', 'aria-hidden': 'true' }, (item.swatch || []).map(function (c) { return h('i', { style: 'background:' + c }); }))
+      ? swatchEl(item)
       : frameAv(item.id, 'sm', '☺');
     return h('button', { type: 'button', class: 'tile', onclick: function () { startPreview(kind, item); }, 'aria-label': 'Примерить: ' + item.name },
       pic, h('span', { class: 'tn' }, item.name), h('span', { class: 'tc' }, has ? 'Твоё' : item.cost + ' ' + plural(item.cost, PTS)));
@@ -930,7 +951,19 @@ body.splash #app { padding: 0; max-width: none; }
           S.avatar ? h('button', { type: 'button', class: 'btn small ghost', onclick: function () { S.avatar = ''; save(); render(); } }, 'Убрать') : null),
         file,
         h('p', { class: 'small muted' }, 'Фото хранится только на этом телефоне.')),
-      h('a', { class: 'btn ghost', href: '#gifts' }, 'Подарки: оформления и рамки')
+      h('section', { class: 'panel t2' },
+        h('h2', null, 'Оформление'),
+        h('p', { class: 'small muted' }, 'Выбери, как выглядит приложение. Новые открываются за баллы.'),
+        h('div', { class: 'tiles' }, THEMES.filter(function (t) { return owned('theme', t); }).map(function (t) {
+          return h('button', { type: 'button', class: 'tile pick' + (S.theme === t.id ? ' on' : ''), 'aria-pressed': S.theme === t.id ? 'true' : 'false',
+            onclick: function () { S.theme = t.id; save(); applyTheme(); render(); } }, swatchEl(t), h('span', { class: 'tn' }, t.name), h('span', { class: 'tc' }, S.theme === t.id ? 'Включено' : 'Включить'));
+        })),
+        h('h2', { class: 'sub2' }, 'Рамка'),
+        h('div', { class: 'tiles' }, FRAMES.filter(function (f) { return owned('frame', f); }).map(function (f) {
+          return h('button', { type: 'button', class: 'tile pick' + (S.frame === f.id ? ' on' : ''), 'aria-pressed': S.frame === f.id ? 'true' : 'false',
+            onclick: function () { S.frame = f.id; save(); render(); } }, frameAv(f.id, 'sm', '☺'), h('span', { class: 'tn' }, f.name), h('span', { class: 'tc' }, S.frame === f.id ? 'Включено' : 'Включить'));
+        }))),
+      h('a', { class: 'btn ghost', href: '#gifts' }, 'Подарки: открыть новые за баллы')
     ];
   }
   function nextReward() {
@@ -989,7 +1022,7 @@ body.splash #app { padding: 0; max-width: none; }
       var it = x.item, has = owned(x.kind, it), sel = selR.kind === x.kind && selR.id === it.id;
       var using = has && (x.kind === 'theme' ? S.theme === it.id : S.frame === it.id);
       var pic = x.kind === 'theme'
-        ? h('span', { class: 'sw3 big', 'aria-hidden': 'true' }, (it.swatch || []).map(function (c) { return h('i', { style: 'background:' + c }); }))
+        ? swatchEl(it, 'big')
         : frameAv(it.id, 'sm', '☺');
       var f = Math.max(0, Math.min(1, P - i + 0.5)) * 100;
       var card = h('button', { type: 'button', class: 'ncard' + (has ? '' : ' locked') + (sel ? ' sel' : '') + (using ? ' using' : ''), 'aria-label': it.name + (has ? '' : ', закрыто'),
@@ -1007,7 +1040,7 @@ body.splash #app { padding: 0; max-width: none; }
     var big;
     if (cur.kind === 'frame') {
       big = frameAv(it.id, 'lg', S.avatar ? h('img', { src: S.avatar, alt: '' }) : (S.name ? S.name.trim().charAt(0).toUpperCase() : '☺'));
-    } else big = h('span', { class: 'sw3 huge', 'aria-hidden': 'true' }, (it.swatch || []).map(function (c) { return h('i', { style: 'background:' + c }); }));
+    } else big = swatchEl(it, 'huge');
     var left = it.cost - pts;
     var acts = [];
     if (has) acts.push(h('button', { type: 'button', class: 'btn', disabled: using, onclick: function () {
@@ -1054,19 +1087,29 @@ body.splash #app { padding: 0; max-width: none; }
         } }, { text: 'Отмена', ghost: true }]);
   }
 
-  /* Стартовая страница */
+  /* Стартовая страница: картинка текущего оформления, кнопки нарисованы на ней */
   function viewSplash() {
-    var R = 1774, W = 852;
-    function spot(href, label, x0, y0, x1, y1, cls) {
-      return h('a', { class: 'sp-hit ' + (cls || ''), href: href, 'aria-label': label,
-        style: 'left:' + (x0 / W * 100) + '%;top:' + (y0 / R * 100) + '%;width:' + ((x1 - x0) / W * 100) + '%;height:' + ((y1 - y0) / R * 100) + '%' });
+    var t = themeById(S.theme) || THEMES[0], hit = t.hit || {};
+    var img = h('img', { class: 'sp-img', src: t.cover, alt: 'Аниме-кухня', draggable: 'false' });
+    var spots = [['profile', '#profile', 'Мой профиль', 'round'], ['search', '#recipes-search', 'Найти рецепт'], ['progress', '#gifts', 'Прогресс'], ['recipes', '#recipes', 'Рецепты']]
+      .map(function (p) { var a = h('a', { class: 'sp-hit ' + (p[3] || ''), href: p[1], 'aria-label': p[2], 'data-k': p[0] }); if (p[3]) a.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7z"/></svg>'; return a; });
+    var box = h('div', { class: 'splash', style: 'background:rgb(' + (t.veil || '14,4,7') + ')' }, img, spots);
+    function place() {
+      var iw = img.naturalWidth, ih = img.naturalHeight; if (!iw || !box.isConnected) return;
+      var vw = box.clientWidth, vh = box.clientHeight, sc = Math.max(vw / iw, vh / ih), dw = iw * sc, dh = ih * sc;
+      var ox = (vw - dw) / 2, oy = (vh - dh) * 0.15;
+      img.style.cssText = 'width:' + dw + 'px;height:' + dh + 'px;left:' + ox + 'px;top:' + oy + 'px';
+      spots.forEach(function (a) {
+        var r = hit[a.getAttribute('data-k')]; if (!r) return;
+        var L = ox + r[0] * dw, T = oy + r[1] * dh, Wd = (r[2] - r[0]) * dw, Hd = (r[3] - r[1]) * dh;
+        if (a.getAttribute('data-k') === 'profile') { var sz = Math.max(Math.min(Wd, Hd), 46); Wd = Hd = sz; T = Math.max(T, 12); L = Math.min(L, vw - sz - 12); }
+        a.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + Wd + 'px;height:' + Hd + 'px';
+      });
     }
-    return [h('div', { class: 'splash' }, h('div', { class: 'sp-box' },
-      h('img', { class: 'sp-img', src: 'img/splash.jpg', alt: 'Аниме-кухня', draggable: 'false' }),
-      spot('#profile', 'Мой профиль', 690, 33, 835, 143, 'round'),
-      spot('#recipes-search', 'Найти рецепт', 40, 913, 815, 1018),
-      spot('#gifts', 'Прогресс', 120, 1103, 750, 1213),
-      spot('#recipes', 'Рецепты', 120, 1233, 750, 1343)))];
+    img.addEventListener('load', place);
+    window.addEventListener('resize', place);
+    if (img.complete) setTimeout(place, 0);
+    return [box];
   }
 
   function viewHome(rt) {
