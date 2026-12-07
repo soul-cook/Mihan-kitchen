@@ -102,12 +102,23 @@ a { color: var(--accent); }
 img { max-width: 100%; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.hero { border-radius: calc(var(--r) + 2px); padding: 24px 20px; border: 1px solid var(--line); background: var(--hero-bg); color: var(--hero-fg);
-  display: flex; gap: 14px; align-items: center; justify-content: space-between; }
-.hero .htxt { min-width: 0; }
-.hero .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--hero-muted); margin-bottom: 10px; }
-.hero h1 { font-size: 28px; }
-.hero p.sub { margin-top: 10px; color: var(--hero-muted); max-width: 46ch; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  margin: calc(-1 * max(16px, env(safe-area-inset-top, 0px))) -16px 0; aspect-ratio: 1 / 1.05; max-height: 720px; padding: 0 20px 22px;
+  background: linear-gradient(180deg, rgba(var(--veil, 14,4,7), .0) 55%, rgba(var(--veil, 14,4,7), .55) 78%, rgba(var(--veil, 14,4,7), .92) 100%),
+    var(--cover, url(img/cover-moon.jpg)) center var(--off, 0px) / 100% auto no-repeat, rgb(var(--veil, 14,4,7));
+  border-radius: 0 0 34px 34px; color: #fff; box-shadow: 0 14px 44px -12px var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent) inset;
+  animation: heroGlow 5s ease-in-out infinite alternate; }
+@keyframes heroGlow { from { box-shadow: 0 14px 40px -14px var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent) inset; } to { box-shadow: 0 18px 60px -8px var(--accent), 0 0 0 2px color-mix(in srgb, var(--accent) 85%, transparent) inset; } }
+.hero .htxt { min-width: 0; position: relative; z-index: 2; }
+.hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 35%, #fff); margin-bottom: 8px; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+.hero .hi { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 7vw, 32px); line-height: 1.15; color: #fff; text-wrap: balance;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 80%, transparent), 0 2px 10px rgba(0,0,0,.9); }
+.hero p.sub { margin-top: 8px; color: rgba(255,255,255,.88); max-width: 46ch; font-weight: 500; text-shadow: 0 1px 8px rgba(0,0,0,.95); }
+.hero .back { position: absolute; z-index: 3; top: max(14px, env(safe-area-inset-top, 0px)); left: 16px; padding: 8px 14px; border-radius: 999px; background: rgba(10,4,7,.62); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.hero .avatar-link { position: absolute; z-index: 3; top: max(2px, env(safe-area-inset-top, 0px)); right: 0; display: block; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.hero .avatar-link .avatar { --s: 118px; }
 .avatar { --s: 72px; font-size: var(--s); width: 1em; height: 1em; margin: .16em; position: relative; flex: none; display: block; text-decoration: none; }
 .avatar.sm { --s: 44px; } .avatar.lg { --s: 112px; }
 .avatar .in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--glow); color: var(--accent); display: grid; place-items: center; z-index: 2;
@@ -1119,14 +1130,26 @@ body.splash #app { padding: 0; max-width: none; }
       if (!groups[sk]) { groups[sk] = []; order.push(sk); }
       groups[sk].push(r);
     });
-    var out = [h('header', { class: 'hero' },
+    var th = themeById(S.theme) || THEMES[0], heroEl;
+    var out = [heroEl = h('header', { class: 'hero' },
+      h('a', { class: 'back', href: '#' }, '← На главную'),
+      h('a', { class: 'avatar-link', href: '#profile', 'aria-label': 'Мой профиль' }, avatarEl('lg')),
       h('div', { class: 'htxt' },
-        h('div', { class: 'eyebrow' }, 'Семейная книга рецептов'),
         h('h1', null, 'Аниме-кухня'),
-        h('p', { class: 'sub' }, S.name ? 'Привет, ' + S.name + '! Что приготовим сегодня?' : 'Любимые блюда любимых персонажей. Готовим вместе.')),
-      h('a', { class: 'avatar-link', href: '#profile', 'aria-label': 'Мой профиль' }, avatarEl())),
+        h('div', { class: 'eyebrow' }, 'Семейная книга рецептов'),
+        h('div', { class: 'hi' }, S.name ? 'Привет, ' + S.name + '!' : 'Добро пожаловать!'),
+        h('p', { class: 'sub' }, S.name ? 'Что приготовим сегодня?' : 'Любимые блюда любимых персонажей. Готовим вместе.'))),
       pointsPanel()];
-    out.unshift(h('a', { class: 'back', href: '#' }, '← На главную'));
+    if (th && th.cover) {   /* высота шапки: до нарисованной строки поиска на картинке, но не выше 1.12 ширины */
+      var pim = new Image();
+      pim.onload = function () {
+        var sTop = (th.hit && th.hit.search) ? th.hit.search[1] : 0.5;
+        var r = Math.min(1.12, sTop * pim.naturalHeight / pim.naturalWidth - 0.02);
+        if (r > 0.8) heroEl.style.aspectRatio = '1 / ' + r.toFixed(3);
+        if (pim.naturalHeight / pim.naturalWidth > 2.4) heroEl.style.setProperty('--off', (-0.3 * heroEl.clientWidth) + 'px');   /* высокие картинки: поднимаем надпись выше текста приветствия */
+      };
+      pim.src = th.cover;
+    }
     var cards = [];
     if (BOOK.length >= 5) {
       var q = h('input', { type: 'search', class: 'search', placeholder: 'Найти блюдо или героя', 'aria-label': 'Поиск' });
