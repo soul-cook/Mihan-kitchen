@@ -7,7 +7,6 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#DCE9EA">
 <script>
-/* Тема и светлый/тёмный режим ставятся сразу, чтобы страница не мигала */
 (function () {
   try {
     var st = JSON.parse(localStorage.getItem('ak-state-v2') || '{}'), t = st.theme || 'tea';
@@ -35,16 +34,11 @@
   --bg: #1B0A0F; --surface: #FFF4E6; --fg: #2A1519; --muted: #6E5256; --line: #E8CDBE;
   --accent: #B3202E; --accent-ink: #FFF6F0; --glow: #FFD3D3; --warm: #F0A93B;
   --warn: #7A4300; --warn-bg: #FFE9C7; --heart: #D93A5F; --r: 18px;
-  --hero-bg: radial-gradient(70% 140% at 85% 0%, var(--glow), transparent 70%), var(--surface);
-  --hero-fg: var(--fg); --hero-muted: var(--muted);
-  --btn: #B3202E; --btn-ink: #FFF6F0; --num: #E3A04B; --num-ink: #2E1C04;
-  --tint1: #FFE9C9; --tint2: #FFE3E5; --tint3: #F8E8D8;
-  --b1: rgba(205,170,180,.40); --b2: rgba(255,95,80,.30); --b3: rgba(225,215,225,.34); --leaf: rgba(255,115,130,.65);
 }
 </style>
 </head>
 <body>
-<p>Temporary minimal restore - full content being restored in next step.</p>
+<div id="app"><p style="padding:20px;font-family:sans-serif">Восстанавливаю полную версию... Обнови страницу через минуту.</p></div>
 <script src="data.js"></script>
 </body>
 </html>
